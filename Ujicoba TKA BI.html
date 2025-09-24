@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Kuis Objektif Daring</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: 
+        linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.6)),
+        url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1600&auto=format&fit=crop")
+        center/cover no-repeat fixed;
+      color: #333;
+    }
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      background: rgba(255,255,255,0.95);
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    h1 { text-align: center; }
+    label { display: block; margin: 8px 0; }
+    input, select {
+      margin-top: 4px;
+    }
+    fieldset {
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      margin: 20px 0;
+      padding: 15px;
+    }
+    legend { font-weight: bold; }
+    button {
+      margin-top: 15px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #6a11cb;
+      background: linear-gradient(90deg,#6a11cb,#2575fc);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.9; }
+    #status {
+      margin-top: 15px;
+      padding: 10px;
+      display: none;
+      border-radius: 8px;
+    }
+    #status.success { background: #e8f5e9; color: #1b5e20; }
+    #status.error { background: #ffebee; color: #b71c1c; }
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .match-grid label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    select {
+      padding: 6px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Kuis Objektif Daring</h1>
+    <form id="quizForm">
+      <!-- Identitas -->
+      <label>Nama:</label>
+      <input type="text" name="nama" required>
+      <label>Kelas:</label>
+      <input type="text" name="kelas" required>
+
+      <!-- Pilihan ganda tunggal -->
+      <fieldset>
+        <legend>1. Ibukota Indonesia adalah...</legend>
+        <label><input type="radio" name="j1" value="Jakarta" required> Jakarta</label>
+        <label><input type="radio" name="j1" value="Bandung"> Bandung</label>
+        <label><input type="radio" name="j1" value="Surabaya"> Surabaya</label>
+      </fieldset>
+
+      <!-- Pilihan ganda majemuk -->
+      <fieldset>
+        <legend>2. Pilih yang termasuk hewan mamalia:</legend>
+        <label><input type="checkbox" name="j2" value="Kucing"> Kucing</label>
+        <label><input type="checkbox" name="j2" value="Paus"> Paus</label>
+        <label><input type="checkbox" name="j2" value="Ayam"> Ayam</label>
+        <label><input type="checkbox" name="j2" value="Sapi"> Sapi</label>
+      </fieldset>
+
+      <!-- Benar salah -->
+      <fieldset>
+        <legend>3. Bumi mengelilingi Matahari (benar / salah):</legend>
+        <label><input type="radio" name="j3" value="Benar" required> Benar</label>
+        <label><input type="radio" name="j3" value="Salah"> Salah</label>
+      </fieldset>
+
+      <!-- Mencocokkan -->
+      <fieldset>
+        <legend>4. Cocokkan nama negara dengan ibukotanya:</legend>
+        <div class="match-grid">
+          <label>Indonesia:
+            <select name="match1">
+              <option value="">--Pilih--</option>
+              <option value="Jakarta">Jakarta</option>
+              <option value="Bangkok">Bangkok</option>
+              <option value="Tokyo">Tokyo</option>
+            </select>
+          </label>
+          <label>Thailand:
+            <select name="match2">
+              <option value="">--Pilih--</option>
+              <option value="Jakarta">Jakarta</option>
+              <option value="Bangkok">Bangkok</option>
+              <option value="Tokyo">Tokyo</option>
+            </select>
+          </label>
+          <label>Jepang:
+            <select name="match3">
+              <option value="">--Pilih--</option>
+              <option value="Jakarta">Jakarta</option>
+              <option value="Bangkok">Bangkok</option>
+              <option value="Tokyo">Tokyo</option>
+            </select>
+          </label>
+        </div>
+      </fieldset>
+
+      <button type="submit">Kirim Jawaban</button>
+    </form>
+    <div id="status"></div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzgBmpV_FBay-9R_xxBbvgtVLp8CSCxi4xnRHI9c1GtZgANBbZB7GlI26MW3EUTnLk9Ew/exec"; // ganti dengan URL Web App Apps Script
+
+    const form = document.getElementById("quizForm");
+    const statusBox = document.getElementById("status");
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      statusBox.style.display = "none";
+
+      const data = new FormData(form);
+      const obj = {};
+      data.forEach((value, key) => {
+        if (obj[key]) {
+          if (Array.isArray(obj[key])) obj[key].push(value);
+          else obj[key] = [obj[key], value];
+        } else {
+          obj[key] = value;
+        }
+      });
+
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify(obj),
+        headers: { "Content-Type": "application/json" }
+      })
+      .then(res => res.json())
+      .then(r => {
+        statusBox.textContent = "Jawaban berhasil dikirim!";
+        statusBox.className = "success";
+        statusBox.style.display = "block";
+        form.reset();
+      })
+      .catch(err => {
+        statusBox.textContent = "Gagal mengirim, cek koneksi!";
+        statusBox.className = "error";
+        statusBox.style.display = "block";
+      });
+    });
+  </script>
+</body>
+</html>
